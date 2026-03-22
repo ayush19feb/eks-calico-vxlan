@@ -1,0 +1,16 @@
+.terraform/
+*.tfstate
+*.tfstate.backup
+tfplan
+*.tfplan
+.terraform.lock.hcl
+
+# Don't commit actual tfvars with real values
+*.auto.tfvars
+
+# OS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
