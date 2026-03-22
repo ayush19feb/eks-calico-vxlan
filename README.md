@@ -62,7 +62,8 @@ Max pods/node:    110 (vs ~17 with VPC CNI on m5.large)
 ### 1. Configure
 
 ```bash
-cp dev.tfvars my-cluster.tfvars
+cd terraform
+cp example.tfvars my-cluster.tfvars
 ```
 
 Edit `my-cluster.tfvars`:
@@ -92,6 +93,7 @@ eks_managed_node_groups = {
 ### 2. Deploy
 
 ```bash
+cd terraform
 terraform init
 terraform plan -var-file=my-cluster.tfvars
 terraform apply -var-file=my-cluster.tfvars
@@ -112,25 +114,31 @@ kubectl get ds -n kube-system  # should NOT show aws-node
 kubectl get pods -A -o wide | grep 192.168
 ```
 
-## Files
+## Project Structure
 
 ```
 eks-calico-vxlan/
-  eks.tf                  EKS cluster module (nodes, addons, access)
-  calico.tf               Calico install: Tigera Operator + VXLAN config + VPC CNI cleanup
-  iam.tf                  IAM roles (Pod Identity, EFS, ALB controller)
-  security-groups.tf      Node and cluster security groups
-  alb-ingress-controller.tf   AWS Load Balancer Controller via Helm
-  efs.tf                  EFS filesystem + mount targets
-  k8s-manifests.tf        Kubernetes resources (namespaces, service accounts)
-  additional-components.tf    Extra cluster components
-  locals.tf               Local variables
-  variables.tf            Input variables
-  outputs.tf              Cluster outputs (endpoint, name, OIDC)
-  versions.tf             Provider version constraints
-  provider.tf             AWS + Kubernetes + Helm providers
-  dev.tfvars              Example variable values
-  documentation/          Deployment guide, troubleshooting
+  terraform/
+    eks.tf                    EKS cluster (nodes, addons, access entries)
+    calico.tf                 Calico: Tigera Operator + VXLAN config + VPC CNI cleanup
+    iam.tf                    IAM roles (Pod Identity, EFS, ALB controller)
+    security-groups.tf        Node and cluster security groups
+    alb-ingress-controller.tf AWS Load Balancer Controller via Helm
+    efs.tf                    EFS filesystem + mount targets
+    k8s-manifests.tf          Kubernetes resources (namespaces, service accounts)
+    additional-components.tf  Extra cluster components
+    locals.tf                 Local variables
+    variables.tf              Input variables
+    outputs.tf                Cluster outputs (endpoint, name, OIDC)
+    versions.tf               Provider version constraints
+    provider.tf               AWS + Kubernetes + Helm providers
+    example.tfvars            Example variable values
+  docs/
+    deployment.md             Step-by-step deployment guide
+    troubleshooting.md        Common issues and fixes
+  scripts/
+    validate-security-groups.sh   Verify SG rules after deployment
+  README.md
 ```
 
 ## Key Design Decisions
@@ -182,7 +190,7 @@ kubectl get pods -n calico-system
 kubectl debug node/<node-name> -it --image=busybox -- ip link show vxlan.calico
 ```
 
-See `documentation/TROUBLESHOOTING.md` for more.
+See [docs/troubleshooting.md](docs/troubleshooting.md) for more.
 
 ## Requirements
 
